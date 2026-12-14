@@ -289,6 +289,8 @@
     li.classList.add('leaving');
     li.style.overflow = 'hidden';
     li.style.minHeight = '0';
+    // 收合後先保持隱藏（避免動畫結束、移到下方之前整列閃回來一下）
+    li.style.height = '0px'; li.style.marginBottom = '0px'; li.style.opacity = '0';
     return play(li, [
       { height: h + 'px', marginBottom: mb, opacity: 1, transform: 'none' },
       { height: '0px', marginBottom: '0px', opacity: 0, transform: 'translateX(28px) scale(.98)' }
@@ -437,6 +439,8 @@
 
     var noteBox = { text: (d.note || '').trim() };
     var list = expandBottles(d.rows, noteBox);
+    // 塑膠瓶的「貼紙」那行數量一律顯示 1 組（帝兆 12/14）
+    list.forEach(function (r) { if (r.sub && /^貼紙/.test((r.name || '').trim())) { r.qty = '1'; r.unit = '組'; } });
     var note = noteBox.text;   // 有塑膠瓶時底部備註已移到「貼紙」那行
     // 底部備註有文字時，加成最後一行可勾選的品項
     if (note) list.push({ seq: '', code: '', name: note, qty: '', unit: '', remark: '', note: true, tick: true, alt: false });
