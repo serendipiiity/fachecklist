@@ -8,6 +8,7 @@
 <title>電子撿貨單</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
          background: #f4f4f2; color: #111; font-size: 17px; padding-bottom: 28px; }
@@ -63,6 +64,15 @@
   .alldone { margin: 10px 4px; padding: 10px; text-align: center; background: #2e9d4f; color: #fff; border-radius: 10px; font-size: 18px; font-weight: 700; }
   .msg { margin: 30px 16px; padding: 16px; background: #fff; border: 1px solid #ccc; border-radius: 10px; font-size: 17px; line-height: 1.6; }
   footer { text-align: center; color: #888; font-size: 13px; margin-top: 16px; padding: 0 12px; }
+  /* 打勾動畫：勾選框打勾 → 整列劃線淡出收合 → 在下方滑入 */
+  li.row .cb .bx { transition: background-color .15s, border-color .15s; }
+  li.row .name, li.row .qty, li.row .unit, li.row .code, li.row .seq, li.row .rmk, li.row .notelbl {
+    text-decoration-line: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px;
+    transition: text-decoration-color .3s ease, color .3s ease; }
+  li.row.striking .name, li.row.striking .qty, li.row.striking .unit, li.row.striking .code,
+  li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: #c0392b; }
+  li.row.striking { background: #fdecea; border-color: #e6a9a0; }
+  li.row.leaving, li.row.entering { will-change: transform, opacity, height; }
 </style>
 </head>
 <body>
@@ -200,6 +210,12 @@
     return { li: li, cb: cb };
   }
 
+  var animating = false;   // 動畫進行中，避免重複點擊
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 時間（毫秒）：strike=先讓人看到打勾和劃線, collapse=淡出收合, enter=在新位置滑入展開
+  var T = { strike: 280, collapse: 360, gap: 60, enter: 420, unStrike: 200, unCollapse: 280, unEnter: 320 };
+  var EASE = 'cubic-bezier(.4, 0, .2, 1)';
+
   function render() {
     var todo = $('todo'), done = $('done');
     var nChecked = 0, nTick = 0;
@@ -208,10 +224,160 @@
       if (r.checked) { nChecked++; r.li.classList.add('done'); done.appendChild(r.li); }
       else { r.li.classList.remove('done'); todo.appendChild(r.li); }
     });
+    rows.forEach(function (r) { if (r.cb) r.cb.checked = r.checked; });
     $('divider').hidden = nChecked === 0;
     $('alldone').hidden = !(nTick > 0 && nChecked === nTick);
     $('prog').innerHTML = '已勾 <span class="n">' + nChecked + '</span> / ' + nTick + '　·　本單共 ' + nTick + ' 項';
     $('pbar').style.width = (nTick ? (100 * nChecked / nTick) : 0) + '%';
+  }
+
+  // 記錄目前畫面上每一列的位置（FLIP）
+  function snapshot() {
+    var m = new Map();
+    rows.forEach(function (r) { m.set(r.li, r.li.getBoundingClientRect()); });
+    ['divider', 'alldone'].forEach(function (id) { m.set($(id), $(id).getBoundingClientRect()); });
+    m.scrollY = window.scrollY;
+    return m;
+  }
+
+  function play(el, frames, dur, easing) {
+    if (!el.animate || reduceMotion) return Promise.resolve();
+    try {
+      var a = el.animate(frames, { duration: dur, easing: easing || EASE, fill: 'both' });
+      return a.finished.then(function () { a.cancel(); }, function () { try { a.cancel(); } catch (e) {} });
+    } catch (e) { return Promise.resolve(); }
+  }
+
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, reduceMotion ? 0 : ms); }); }
+
+  // 其他列從舊位置平滑移到新位置
+  function flipOthers(before, skip) {
+    var ps = [];
+    var dy0 = window.scrollY - before.scrollY;
+    before.forEach(function (b, el) {
+      if (el === skip || el.hidden || b.height === 0) return;
+      var a = el.getBoundingClientRect();
+      if (a.height === 0) return;
+      var dy = b.top - a.top + dy0, dx = b.left - a.left;
+      if (Math.abs(dy) < 0.5 && Math.abs(dx) < 0.5) return;
+      ps.push(play(el, [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], 320));
+    });
+    return ps;
+  }
+
+  function clearInline(li) {
+    ['height', 'marginBottom', 'opacity', 'transform', 'overflow', 'minHeight'].forEach(function (k) { li.style[k] = ''; });
+    li.classList.remove('leaving', 'entering');
+  }
+
+  function collapse(li, dur) {
+    var h = li.getBoundingClientRect().height;
+    var mb = getComputedStyle(li).marginBottom;
+    li.classList.add('leaving');
+    li.style.overflow = 'hidden';
+    li.style.minHeight = '0';
+    return play(li, [
+      { height: h + 'px', marginBottom: mb, opacity: 1, transform: 'none' },
+      { height: '0px', marginBottom: '0px', opacity: 0, transform: 'translateX(28px) scale(.98)' }
+    ], dur, 'ease-in');
+  }
+
+  function expandIn(li, dur, fromX) {
+    var target = li.getBoundingClientRect().height;
+    var mb = getComputedStyle(li).marginBottom;
+    li.classList.add('entering');
+    li.style.overflow = 'hidden';
+    li.style.minHeight = '0';
+    return play(li, [
+      { height: '0px', marginBottom: '0px', opacity: 0, transform: 'translateX(' + fromX + 'px)' },
+      { height: target + 'px', marginBottom: mb, opacity: 1, transform: 'none' }
+    ], dur, EASE);
+  }
+
+  // 勾選：打勾＋整列劃線 → 淡出收合 → 移到「已勾選」區滑入
+  function animateCheck(item) {
+    animating = true;
+    var li = item.li;
+    item.checked = true;
+    li.classList.add('striking');
+    wait(T.strike).then(function () {
+      return collapse(li, T.collapse);
+    }).then(function () {
+      return wait(T.gap);
+    }).then(function () {
+      li.classList.remove('striking');
+      clearInline(li);
+      render();
+      var ps = [];
+      ps.push(expandIn(li, T.enter, 40));
+      return Promise.all(ps);
+    }).then(finish, finish);
+  }
+
+  // 取消勾選：在下方淡出收合 → 回到原本位置滑入並拿掉劃線（比較輕、比較快）
+  function animateUncheck(item) {
+    animating = true;
+    var li = item.li;
+    item.checked = false;
+    li.classList.remove('done');
+    wait(T.unStrike).then(function () {
+      return collapse(li, T.unCollapse);
+    }).then(function () {
+      clearInline(li);
+      render();
+      var ps = [];
+      ps.push(expandIn(li, T.unEnter, -30));
+      return Promise.all(ps);
+    }).then(finish, finish);
+  }
+
+  function finish() {
+    rows.forEach(function (r) { clearInline(r.li); r.li.classList.remove('striking'); });
+    animating = false;
+  }
+
+  function onToggle(item) {
+    if (animating) { item.cb.checked = item.checked; return; }   // 動畫中再點：忽略並還原勾選框
+    if (item.cb.checked === item.checked) return;
+    if (item.cb.checked) animateCheck(item); else animateUncheck(item);
+  }
+
+  // 700ML 塑膠瓶 → 700ml塑膠瓶 / 700ml瓶蓋 / 貼紙；500ML 塑膠瓶 → 500ml塑膠瓶 / 貼紙（蓋子在箱子裡，不列瓶蓋）
+  var BOTTLE_700 = { PLA09001: 1 };
+  var BOTTLE_500 = { PLA03001: 1, PLA03002: 1, PLA03003: 1 };
+  function bottleKind(r) {
+    if (r.sub) return 0;
+    var nm = r.name || '';
+    if (BOTTLE_700[r.code] || (/700\s*ml/i.test(nm) && nm.indexOf('塑膠瓶') >= 0)) return 700;
+    if (BOTTLE_500[r.code] || (/500\s*ml/i.test(nm) && nm.indexOf('塑膠瓶') >= 0)) return 500;
+    return 0;
+  }
+  function expandBottles(src) {
+    var out = [];
+    src.forEach(function (r) {
+      var kind = bottleKind(r);
+      if (!kind) { out.push(r); return; }
+      var rmk = (r.remark || '').trim();
+      var parent = {};
+      for (var k in r) parent[k] = r[k];
+      parent.tick = false;          // 母列不打勾，和配方組合一樣
+      parent.remark = '';
+      out.push(parent);
+      function child(name, remark) {
+        return { seq: '', code: r.code, name: name, qty: r.qty, unit: r.unit, remark: remark || '',
+                 sub: true, tick: true, alt: r.alt };
+      }
+      out.push(child(kind + 'ml塑膠瓶', ''));
+      if (kind === 700) {
+        // 「蓋子要拿」是瓶蓋的提醒，放在瓶蓋那一行
+        var capRemark = '';
+        if (rmk === '蓋子要拿') { capRemark = rmk; rmk = ''; }
+        out.push(child(kind + 'ml瓶蓋', capRemark));
+      }
+      // 備註欄的貼紙內容改寫在「貼紙」這一行
+      out.push(child(rmk ? '貼紙：' + rmk : '貼紙', ''));
+    });
+    return out;
   }
 
   function build(d) {
@@ -226,7 +392,7 @@
       var b = document.createElement('b'); b.textContent = kv[1]; s.appendChild(b); meta.appendChild(s);
     });
 
-    var list = d.rows.slice();
+    var list = expandBottles(d.rows);
     var note = (d.note || '').trim();
     // 底部備註有文字時，加成最後一行可勾選的品項
     if (note) list.push({ seq: '', code: '', name: note, qty: '', unit: '', remark: '', note: true, tick: true, alt: false });
@@ -236,7 +402,7 @@
       var m = makeRow(r, i);
       var item = { idx: i, li: m.li, cb: m.cb, tick: r.tick, checked: false };
       if (m.cb) {
-        m.cb.addEventListener('change', function () { item.checked = m.cb.checked; render(); });
+        m.cb.addEventListener('change', function () { onToggle(item); });
       }
       rows.push(item);
     });
@@ -244,6 +410,7 @@
   }
 
   function resetAll() {
+    if (animating) return;
     rows.forEach(function (r) { r.checked = false; if (r.cb) r.cb.checked = false; });
     render();
   }
