@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>電子撿貨單</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+         background: #f4f4f2; color: #111; font-size: 17px; padding-bottom: 28px; }
+  header { background: #fff; border-bottom: 2px solid #222; padding: 10px 14px 8px; }
+  .co { font-size: 13px; color: #666; letter-spacing: 1px; }
+  h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+  h1 .doc { font-size: 14px; font-weight: 500; color: #444; margin-left: 6px; }
+  .meta { margin-top: 4px; font-size: 14px; color: #333; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .meta b { font-weight: 700; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #222; color: #fff; padding: 8px 14px;
+         display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; }
+  .bar .prog { font-weight: 700; font-size: 18px; }
+  .bar .prog .n { color: #ffe27a; font-size: 22px; }
+  .bar button { font-size: 15px; padding: 6px 12px; border-radius: 8px; border: 1px solid #aaa; background: #fff; color: #222; }
+  .progress { height: 5px; background: #ddd; }
+  .progress i { display: block; height: 100%; width: 0; background: #2e9d4f; transition: width .2s; }
+  main { padding: 8px 8px 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li.row { display: flex; align-items: stretch; background: #fff; border: 1px solid #cfcfcf; border-radius: 10px;
+           margin: 0 0 6px; min-height: 58px; overflow: hidden; transition: transform .15s, opacity .15s; }
+  li.row.alt { background: #ececec; }
+  li.row.sub { margin-left: 22px; }
+  li.row.note { background: #fff3d6; border-color: #d9a400; }
+  li.row.header { background: #f7f7f7; border-style: dashed; }
+  li.row.done { background: #e3f3e6; border-color: #9cc9a6; }
+  li.row.done .name, li.row.done .qty { text-decoration: line-through; color: #5d7a64; }
+  li.row.done .qtybox { background: #d5ead9; }
+  .tap { display: flex; align-items: center; width: 100%; padding: 8px 10px 8px 8px; gap: 8px; cursor: pointer; }
+  .cb { flex: 0 0 auto; width: 34px; height: 34px; position: relative; }
+  .cb input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .cb .bx { position: absolute; inset: 2px; border: 2.5px solid #222; border-radius: 6px; background: #fff; }
+  .cb input:checked + .bx { background: #2e9d4f; border-color: #2e9d4f; }
+  .cb input:checked + .bx::after { content: ""; position: absolute; left: 9px; top: 3px; width: 8px; height: 16px;
+        border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: rotate(45deg); }
+  .nocb { flex: 0 0 auto; width: 34px; }
+  .seq { flex: 0 0 auto; min-width: 22px; text-align: center; color: #555; font-size: 15px; }
+  .body { flex: 1 1 auto; min-width: 0; }
+  .name { font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  label.tap, div.tap { flex-wrap: nowrap; }
+  li.header .qtybox { background: #fff1bf; }
+  li.sub .name { font-size: 16.5px; font-weight: 500; }
+  li.header .name { font-size: 16.5px; color: #333; }
+  .submark { color: #999; margin-right: 4px; }
+  .code { font-size: 12px; color: #888; margin-top: 1px; }
+  .rmk { display: inline-block; margin-top: 3px; font-size: 14px; color: #8a4b00; background: #ffe9b8; border-radius: 5px; padding: 0 6px; }
+  .notelbl { display: inline-block; font-size: 13px; font-weight: 700; color: #7a5200; border: 1px solid #d9a400; border-radius: 5px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+  .qtybox { flex: 0 0 auto; min-width: 62px; text-align: center; background: #fff6d8; border-radius: 8px; padding: 3px 6px; align-self: center; }
+  .qty { font-size: 26px; font-weight: 800; line-height: 1.05; }
+  .unit { font-size: 13px; color: #444; }
+  li.sub .qty { font-size: 21px; }
+  .divider { display: flex; align-items: center; gap: 8px; margin: 14px 4px 8px; color: #2e7d43; font-weight: 700; font-size: 15px; }
+  .divider::before, .divider::after { content: ""; flex: 1; border-top: 2px dashed #7fbf90; }
+  .alldone { margin: 10px 4px; padding: 10px; text-align: center; background: #2e9d4f; color: #fff; border-radius: 10px; font-size: 18px; font-weight: 700; }
+  .msg { margin: 30px 16px; padding: 16px; background: #fff; border: 1px solid #ccc; border-radius: 10px; font-size: 17px; line-height: 1.6; }
+  footer { text-align: center; color: #888; font-size: 13px; margin-top: 16px; padding: 0 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="co">香藝食品有限公司</div>
+  <h1 id="store">電子撿貨單<span class="doc">銷貨單明細無金額</span></h1>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="bar">
+  <div class="prog" id="prog"></div>
+  <button type="button" id="reset">全部取消</button>
+</div>
+<div class="progress"><i id="pbar"></i></div>
+<main>
+  <ul id="todo"></ul>
+  <div class="alldone" id="alldone" hidden>全部撿完 ✓</div>
+  <div class="divider" id="divider" hidden>已勾選（取消打勾會回到原本位置）</div>
+  <ul id="done"></ul>
+  <div class="msg" id="msg" hidden></div>
+</main>
+<footer>重新整理頁面會回到原始狀態</footer>
+
+<script>
+(function () {
+  'use strict';
+  // 狀態只存在記憶體，不寫入 localStorage / cookie，重新整理就回到原始狀態
+  var rows = [];      // {idx, el, cb, tick, checked}
+  var order = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s); }
+
+  function b64urlToBytes(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function inflateRaw(bytes) {
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  var CAT = {"codes":["CON01001","CON02001","DIS03001","DIS04001","DIS05001","DIS06001","DIS07001","DIS07002","DIS08001","DIS09001","DIS09002","DIS09003","DIS10002","DIS11001","DIS11003","DIS12001","DIS12002","DIS12003","DIS13001","DIS13002","DIS14001","DIS14002","DIS14004","DIS15001","DIS15002","DIS15003","DIS98000","DIS98001","DIS98002","DIS99000","DIS99005","DIS99006","DIS99008","DRI01000","DRI01001","DRI01002","DRI02001","DRI02002","DRI02003","GOL01001","GOL01002","GOL01003","GOL01004","GOL99001","GOL99002","LZH01002","LZH02005","LZH06003","LZH07001","LZH07002","LZH08004","LZH09001","LZH09002","LZH09003","LZH09004","LZH09005","LZH09006","LZH09007","LZH09008","LZH09009","LZH09010","LZH09011","LZH99001","LZH99002","LZH99003","PLA01001","PLA02001","PLA03001","PLA03002","PLA03003","PLA04001","PLA05001","PLA08001","PLA09001","POT01001","POT01004","POT03001","POT03002","POT04001","POT05001","POT06002"],"names":["一碗螺外帶湯包鋁袋 (1000入)","玻璃鼎盅75ML (3件套)","免洗筷子 80雙","免洗湯匙 100個","提袋 - 半斤","提袋 - 兩斤","耐熱袋 8*10","耐熱袋 7*10","綁提圈","260cc 紙碗","260cc 平蓋子","260cc 碗蓋組","900cc 平蓋子","900cc 紙碗","900cc 碗蓋組","390cc 紙碗","390cc 平蓋子","390cc 碗蓋組","1200cc 牛皮紙碗","1200cc 平蓋子","1300cc 一碗螺 金箔碗","1300cc OPS蓋子","1300cc 一碗螺 金箔碗碗蓋組 600套","1300cc 唆唆螺紙碗","1300cc 唆唆螺碗蓋組 600套","1300cc 唆唆螺碗蓋組 600套+贈湯匙筷子","UB熱感紙(=紅箱)57*50(四顆)","紅箱熱感紙57*50(一條五顆)","店小二熱感紙57*80","熊貓熱感紙57*30(一條五顆)","260cc  免洗套組 300個","390cc  免洗套組 300個","一碗螺外袋提袋(一包50入)","飲料貼紙(一張21次)","黑糖珍珠18公斤","櫻花晶球12公斤","水果濃縮-蘋果2.5公斤","水果濃縮-荔枝2.5公斤","水果濃縮-水蜜桃2.5公斤","老母雞濃縮1公斤","花椒麻濃縮1公斤","濃酸菜濃縮1公斤","原味老母雞濃縮(不辣)1公斤","49999金澄加盟套組","19999金澄加盟套組","絕 - 原汁-濃縮5公斤(味)","香藝Q彈米粉20公斤","魔鬼辣油","紅油包 (味)","白醋包 (味)","一等米 30公斤","柳－基底粉500克(譚)","柳－原味醬1公斤(譚)","柳－骨粉500克(譚)","柳－酸筍2.5公斤(譚)","柳－酸豆2.5公斤(譚)","柳－腐竹5公斤(譚)","柳－乾撈醬500克(譚)","柳－辣椒油4.75公斤(譚)","一碗螺－配方組合－5基1醬(譚)","柳－原味醬100克(譚)","一碗螺－配方組合－5基10小包醬(譚)","18888加盟初始套組","28888加盟初始套組","3888加盟套組","500ml量杯(無蓋)","250ml量杯(無蓋)","500ML 金蓋塑膠瓶 (含貼紙)","500ML 黑蓋圓形塑膠瓶 (含貼紙)","500ML 黑蓋方形塑膠瓶 (含貼紙)","玻璃容器正方形 700ML","19.4cm直径網面漏勺","800ML 大口方形塑膠瓶 (含貼紙)","700ML 方形塑膠瓶 (含貼紙)","泡水大鍋規格:Φ30*H21CM","泡水大鍋規格:Φ20*H20CM","調味料罐16CM","長方形403收納盒3.5*10.5*5.8(含蓋子)","外带漏斗 帶柄","外帶漏斗 7.5 漏斗","圓柱撈麵勺子14CM"],"units":["","包","箱","條","個","組","瓶","罐","袋","件","盒","桶"]};
+
+  function Reader(bytes) { this.b = bytes; this.p = 0; }
+  Reader.prototype.u8 = function () { if (this.p >= this.b.length) throw new Error('資料不完整'); return this.b[this.p++]; };
+  Reader.prototype.vi = function () { var n = 0, sh = 0, c; do { c = this.u8(); n |= (c & 0x7f) << sh; sh += 7; } while (c & 0x80); return n >>> 0; };
+  Reader.prototype.str = function () { var n = this.vi(); var s = new TextDecoder().decode(this.b.subarray(this.p, this.p + n)); this.p += n; return s; };
+
+  function parseBinary(bytes) {
+    var r = new Reader(bytes);
+    var ver = r.u8();
+    if (ver !== 2) throw new Error('版本不支援');
+    var store = r.str(), date = r.str(), no = r.str(), cust = r.str(), note = r.str();
+    var n = r.vi(), list = [], seq = 0, alt = false;
+    for (var i = 0; i < n; i++) {
+      var ci = r.u8(), code, name;
+      if (ci === 255) { code = r.str(); name = r.str(); }
+      else { code = CAT.codes[ci] || ''; name = CAT.names[ci] || code; }
+      var q = r.u8(), qty = (q === 255) ? r.str() : String(q);
+      var ui = r.u8(), unit = (ui === 255) ? r.str() : (CAT.units[ui] || '');
+      var remark = r.str();
+      var fl = r.u8();
+      var sub = !!(fl & 1);
+      if (!sub) { seq++; alt = (seq % 2 === 0); }
+      list.push({ seq: sub ? '' : String(seq), code: code, name: name, qty: qty, unit: unit, remark: remark,
+                  sub: sub, tick: !!(fl & 2), alt: alt });
+    }
+    return { store: store, date: date, no: no, cust: cust, note: note, rows: list };
+  }
+
+  async function decodeHash() {
+    var h = location.hash.replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return null;
+    if (h.charAt(0) === 'z') {
+      var bytes = await inflateRaw(b64urlToBytes(h.slice(1)));
+      return parseBinary(bytes);
+    }
+    throw new Error('格式不支援');
+  }
+
+  function showMsg(t) { var m = $('msg'); m.textContent = t; m.hidden = false; }
+
+  function makeRow(r, idx) {
+    var li = document.createElement('li');
+    var cls = ['row'];
+    if (r.alt) cls.push('alt');
+    if (r.sub) cls.push('sub');
+    if (r.note) cls.push('note');
+    if (!r.tick) cls.push('header');
+    li.className = cls.join(' ');
+    li.dataset.idx = idx;
+
+    var tap = document.createElement(r.tick ? 'label' : 'div');
+    tap.className = 'tap';
+    var cb = null;
+    if (r.tick) {
+      var w = document.createElement('span'); w.className = 'cb';
+      cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.setAttribute('aria-label', '勾選 ' + r.name);
+      var bx = document.createElement('span'); bx.className = 'bx';
+      w.appendChild(cb); w.appendChild(bx); tap.appendChild(w);
+    } else {
+      var n = document.createElement('span'); n.className = 'nocb'; tap.appendChild(n);
+    }
+    var seq = document.createElement('span'); seq.className = 'seq'; seq.textContent = r.note ? '' : esc(r.seq);
+    tap.appendChild(seq);
+
+    var body = document.createElement('div'); body.className = 'body';
+    var nm = document.createElement('div'); nm.className = 'name';
+    if (r.note) {
+      var lb = document.createElement('span'); lb.className = 'notelbl'; lb.textContent = '備註'; nm.appendChild(lb);
+    } else if (r.sub) {
+      var sm = document.createElement('span'); sm.className = 'submark'; sm.textContent = '└'; nm.appendChild(sm);
+    }
+    nm.appendChild(document.createTextNode(esc(r.name)));
+    body.appendChild(nm);
+    if (r.code) { var cd = document.createElement('div'); cd.className = 'code'; cd.textContent = r.code; body.appendChild(cd); }
+    if (r.remark) { var rk = document.createElement('div'); var rs = document.createElement('span'); rs.className = 'rmk'; rs.textContent = '備註：' + r.remark; rk.appendChild(rs); body.appendChild(rk); }
+    tap.appendChild(body);
+
+    if (!r.note || r.qty) {
+      var qb = document.createElement('div'); qb.className = 'qtybox';
+      var q = document.createElement('div'); q.className = 'qty'; q.textContent = esc(r.qty);
+      var u = document.createElement('div'); u.className = 'unit'; u.textContent = esc(r.unit);
+      qb.appendChild(q); if (r.unit) qb.appendChild(u);
+      tap.appendChild(qb);
+    }
+    li.appendChild(tap);
+    return { li: li, cb: cb };
+  }
+
+  function render() {
+    var todo = $('todo'), done = $('done');
+    var nChecked = 0, nTick = 0;
+    rows.forEach(function (r) {
+      if (r.tick) nTick++;
+      if (r.checked) { nChecked++; r.li.classList.add('done'); done.appendChild(r.li); }
+      else { r.li.classList.remove('done'); todo.appendChild(r.li); }
+    });
+    $('divider').hidden = nChecked === 0;
+    $('alldone').hidden = !(nTick > 0 && nChecked === nTick);
+    $('prog').innerHTML = '已勾 <span class="n">' + nChecked + '</span> / ' + nTick + '　·　本單共 ' + nTick + ' 項';
+    $('pbar').style.width = (nTick ? (100 * nChecked / nTick) : 0) + '%';
+  }
+
+  function build(d) {
+    $('store').innerHTML = '';
+    $('store').appendChild(document.createTextNode((d.store || d.cust || '') + ' '));
+    var sp = document.createElement('span'); sp.className = 'doc'; sp.textContent = '電子撿貨單'; $('store').appendChild(sp);
+    document.title = (d.store ? d.store + ' ' : '') + '電子撿貨單 ' + (d.no || '');
+    var meta = $('meta'); meta.innerHTML = '';
+    [['銷貨日期', d.date], ['銷貨單號', d.no], ['客戶', d.cust]].forEach(function (kv) {
+      if (!kv[1]) return;
+      var s = document.createElement('span'); s.textContent = kv[0] + '：';
+      var b = document.createElement('b'); b.textContent = kv[1]; s.appendChild(b); meta.appendChild(s);
+    });
+
+    var list = d.rows.slice();
+    var note = (d.note || '').trim();
+    // 底部備註有文字時，加成最後一行可勾選的品項
+    if (note) list.push({ seq: '', code: '', name: note, qty: '', unit: '', remark: '', note: true, tick: true, alt: false });
+
+    rows = [];
+    list.forEach(function (r, i) {
+      var m = makeRow(r, i);
+      var item = { idx: i, li: m.li, cb: m.cb, tick: r.tick, checked: false };
+      if (m.cb) {
+        m.cb.addEventListener('change', function () { item.checked = m.cb.checked; render(); });
+      }
+      rows.push(item);
+    });
+    render();
+  }
+
+  function resetAll() {
+    rows.forEach(function (r) { r.checked = false; if (r.cb) r.cb.checked = false; });
+    render();
+  }
+  $('reset').addEventListener('click', resetAll);
+  // 從上一頁返回（bfcache）時也回到原始狀態
+  window.addEventListener('pageshow', function (e) { if (e.persisted) resetAll(); });
+
+  decodeHash().then(function (d) {
+    if (!d) { showMsg('請掃描訂購單上的 QR code 開啟電子撿貨單。'); $('reset').hidden = true; return; }
+    build(d);
+  }).catch(function (e) {
+    showMsg('無法讀取這張單的資料，請重新掃描 QR code。若手機瀏覽器太舊，請更新後再試。');
+    $('reset').hidden = true;
+  });
+})();
+</script>
+</body>
+</html>
