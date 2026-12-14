@@ -68,7 +68,7 @@
   li.row .cb .bx { transition: background-color .15s, border-color .15s; }
   li.row .name, li.row .qty, li.row .unit, li.row .code, li.row .seq, li.row .rmk, li.row .notelbl {
     text-decoration-line: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px;
-    transition: text-decoration-color .6s ease, color .6s ease; }
+    transition: text-decoration-color .3s ease, color .3s ease; }
   li.row.striking .name, li.row.striking .qty, li.row.striking .unit, li.row.striking .code,
   li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: #c0392b; }
   li.row.striking { background: #fdecea; border-color: #e6a9a0; }
@@ -78,8 +78,8 @@
   li.row > .strikel { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px;
     background: #e01b1b; border-radius: 2px; transform: scaleX(0); transform-origin: left center;
     pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
-  li.row.striking > .strikel { transform: scaleX(1); transition: transform .8s linear; }
-  li.row > .tap { transition: opacity 1.6s ease, filter 1.6s ease; }
+  li.row.striking > .strikel { transform: scaleX(1); transition: transform .3s linear; }
+  li.row > .tap { transition: opacity .3s ease, filter .3s ease; }
   li.row.striking > .tap { opacity: .45; filter: grayscale(1); }
   li.row.striking { background: #eeeeee; border-color: #c9c9c9; }
   /* 已改用整列紅線，文字本身不再加刪除線 */
@@ -226,7 +226,7 @@
   var animating = false;   // 動畫進行中，避免重複點擊
   var reduceMotion = false; // 帝兆要一律顯示動畫，不理手機的「減少動態效果」
   // 時間（毫秒）：strike=先讓人看到打勾和劃線, collapse=淡出收合, enter=在新位置滑入展開
-  var T = { strike: 1000, collapse: 900, gap: 200, enter: 900, unStrike: 500, unCollapse: 700, unEnter: 800 };
+  var T = { strike: 350, collapse: 300, gap: 50, enter: 300, unStrike: 150, unCollapse: 250, unEnter: 300 };
   var EASE = 'cubic-bezier(.4, 0, .2, 1)';
 
   function render() {
