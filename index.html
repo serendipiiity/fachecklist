@@ -78,7 +78,7 @@
   li.row > .strikel { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px;
     background: #e01b1b; border-radius: 2px; transform: scaleX(0); transform-origin: left center;
     pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
-  li.row.striking > .strikel { transform: scaleX(1); transition: transform 1.2s linear; }
+  li.row.striking > .strikel { transform: scaleX(1); transition: transform .8s linear; }
   li.row > .tap { transition: opacity 1.6s ease, filter 1.6s ease; }
   li.row.striking > .tap { opacity: .45; filter: grayscale(1); }
   li.row.striking { background: #eeeeee; border-color: #c9c9c9; }
@@ -224,9 +224,9 @@
   }
 
   var animating = false;   // 動畫進行中，避免重複點擊
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduceMotion = false; // 帝兆要一律顯示動畫，不理手機的「減少動態效果」
   // 時間（毫秒）：strike=先讓人看到打勾和劃線, collapse=淡出收合, enter=在新位置滑入展開
-  var T = { strike: 1800, collapse: 1400, gap: 300, enter: 1500, unStrike: 600, unCollapse: 800, unEnter: 900 };
+  var T = { strike: 1000, collapse: 900, gap: 200, enter: 900, unStrike: 500, unCollapse: 700, unEnter: 800 };
   var EASE = 'cubic-bezier(.4, 0, .2, 1)';
 
   function render() {
