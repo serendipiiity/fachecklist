@@ -68,7 +68,7 @@
   li.row .cb .bx { transition: background-color .15s, border-color .15s; }
   li.row .name, li.row .qty, li.row .unit, li.row .code, li.row .seq, li.row .rmk, li.row .notelbl {
     text-decoration-line: line-through; text-decoration-color: transparent; text-decoration-thickness: 2px;
-    transition: text-decoration-color .3s ease, color .3s ease; }
+    transition: text-decoration-color .6s ease, color .6s ease; }
   li.row.striking .name, li.row.striking .qty, li.row.striking .unit, li.row.striking .code,
   li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: #c0392b; }
   li.row.striking { background: #fdecea; border-color: #e6a9a0; }
@@ -213,7 +213,7 @@
   var animating = false;   // 動畫進行中，避免重複點擊
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 時間（毫秒）：strike=先讓人看到打勾和劃線, collapse=淡出收合, enter=在新位置滑入展開
-  var T = { strike: 280, collapse: 360, gap: 60, enter: 420, unStrike: 200, unCollapse: 280, unEnter: 320 };
+  var T = { strike: 1000, collapse: 900, gap: 200, enter: 900, unStrike: 500, unCollapse: 700, unEnter: 800 };
   var EASE = 'cubic-bezier(.4, 0, .2, 1)';
 
   function render() {
