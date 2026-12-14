@@ -232,9 +232,11 @@
   function render() {
     var todo = $('todo'), done = $('done');
     var nChecked = 0, nTick = 0;
+    rows.forEach(function (r) { if (r.kids) r.checked = parentDone(r); });
     rows.forEach(function (r) {
       if (r.tick) nTick++;
-      if (r.checked) { nChecked++; r.li.classList.add('done'); done.appendChild(r.li); }
+      if (r.checked && r.tick) nChecked++;
+      if (r.checked) { r.li.classList.add('done'); done.appendChild(r.li); }
       else { r.li.classList.remove('done'); todo.appendChild(r.li); }
     });
     rows.forEach(function (r) { if (r.cb) r.cb.checked = r.checked; });
@@ -313,18 +315,23 @@
   function animateCheck(item) {
     animating = true;
     var li = item.li;
+    var p = item.parent;
+    var pWas = p ? p.checked : false;
     item.checked = true;
+    var pMove = p && !pWas && parentDone(p);
     li.classList.add('striking');
     wait(T.strike).then(function () {
-      return collapse(li, T.collapse);
+      return Promise.all([collapse(li, T.collapse), pMove ? collapse(p.li, T.collapse) : null]);
     }).then(function () {
       return wait(T.gap);
     }).then(function () {
       li.classList.remove('striking');
       clearInline(li);
+      if (pMove) clearInline(p.li);
       render();
       var ps = [];
       ps.push(expandIn(li, T.enter, 40));
+      if (pMove) ps.push(expandIn(p.li, T.enter, 40));
       return Promise.all(ps);
     }).then(finish, finish);
   }
@@ -333,15 +340,19 @@
   function animateUncheck(item) {
     animating = true;
     var li = item.li;
+    var p = item.parent;
+    var pMove = p && p.checked;
     item.checked = false;
     li.classList.remove('done');
     wait(T.unStrike).then(function () {
-      return collapse(li, T.unCollapse);
+      return Promise.all([collapse(li, T.unCollapse), pMove ? collapse(p.li, T.unCollapse) : null]);
     }).then(function () {
       clearInline(li);
+      if (pMove) clearInline(p.li);
       render();
       var ps = [];
       ps.push(expandIn(li, T.unEnter, -30));
+      if (pMove) ps.push(expandIn(p.li, T.unEnter, -30));
       return Promise.all(ps);
     }).then(finish, finish);
   }
@@ -448,14 +459,22 @@
     rows = [];
     list.forEach(function (r, i) {
       var m = makeRow(r, i);
-      var item = { idx: i, li: m.li, cb: m.cb, tick: r.tick, checked: false };
+      var item = { idx: i, li: m.li, cb: m.cb, tick: r.tick, checked: false, sub: !!r.sub };
       if (m.cb) {
         m.cb.addEventListener('change', function () { onToggle(item); });
       }
       rows.push(item);
     });
+    // 組合／塑膠瓶的母列：子項全部勾完時，母列也一起移到下方
+    var cur = null;
+    rows.forEach(function (it) {
+      if (it.sub) { if (cur) { cur.kids.push(it); it.parent = cur; } }
+      else if (!it.tick) { cur = it; it.kids = []; }
+      else cur = null;
+    });
     render();
   }
+  function parentDone(p) { return !!(p && p.kids && p.kids.length && p.kids.every(function (k) { return k.checked; })); }
 
   function resetAll() {
     if (animating) return;
