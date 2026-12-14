@@ -73,6 +73,18 @@
   li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: #c0392b; }
   li.row.striking { background: #fdecea; border-color: #e6a9a0; }
   li.row.leaving, li.row.entering { will-change: transform, opacity, height; }
+  /* 明顯的刪除線：3px 紅線從左畫到右，橫跨整列（含數量），同時整列變灰變淡 */
+  li.row { position: relative; }
+  li.row > .strikel { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px;
+    background: #e01b1b; border-radius: 2px; transform: scaleX(0); transform-origin: left center;
+    pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+  li.row.striking > .strikel { transform: scaleX(1); transition: transform 1.2s linear; }
+  li.row > .tap { transition: opacity 1.6s ease, filter 1.6s ease; }
+  li.row.striking > .tap { opacity: .45; filter: grayscale(1); }
+  li.row.striking { background: #eeeeee; border-color: #c9c9c9; }
+  /* 已改用整列紅線，文字本身不再加刪除線 */
+  li.row.striking .name, li.row.striking .qty, li.row.striking .unit, li.row.striking .code,
+  li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: transparent; }
 </style>
 </head>
 <body>
@@ -207,13 +219,14 @@
       tap.appendChild(qb);
     }
     li.appendChild(tap);
+    var sl = document.createElement('span'); sl.className = 'strikel'; sl.setAttribute('aria-hidden', 'true'); li.appendChild(sl);
     return { li: li, cb: cb };
   }
 
   var animating = false;   // 動畫進行中，避免重複點擊
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 時間（毫秒）：strike=先讓人看到打勾和劃線, collapse=淡出收合, enter=在新位置滑入展開
-  var T = { strike: 1000, collapse: 900, gap: 200, enter: 900, unStrike: 500, unCollapse: 700, unEnter: 800 };
+  var T = { strike: 1800, collapse: 1400, gap: 300, enter: 1500, unStrike: 600, unCollapse: 800, unEnter: 900 };
   var EASE = 'cubic-bezier(.4, 0, .2, 1)';
 
   function render() {
@@ -352,11 +365,42 @@
     if (BOTTLE_500[r.code] || (/500\s*ml/i.test(nm) && nm.indexOf('塑膠瓶') >= 0)) return 500;
     return 0;
   }
-  function expandBottles(src) {
-    var out = [];
-    src.forEach(function (r) {
+  function expandBottles(src, noteBox) {
+    var out = [], consumed = -1;
+    src.forEach(function (r, i) {
+      if (i <= consumed) return;
       var kind = bottleKind(r);
       if (!kind) { out.push(r); return; }
+      // PDF 已經把塑膠瓶展開成子項（下一列是子項）時，不再展開一次
+      if (i + 1 < src.length && src[i + 1].sub) {
+        var par = {};
+        for (var pk in r) par[pk] = r[pk];
+        par.tick = false;
+        if ((par.remark || '').trim() === '蓋子要拿') par.remark = '';
+        out.push(par);
+        var j = i + 1, stkChild = null;
+        while (j < src.length && src[j].sub) {
+          var c = {};
+          for (var ck in src[j]) c[ck] = src[j][ck];
+          if ((c.remark || '').trim() === '蓋子要拿') c.remark = '';
+          if (/^貼紙/.test((c.name || '').trim())) {
+            stkChild = c;
+            var fl = (c.remark || '').trim();
+            if (fl && c.name.indexOf(fl) < 0) c.name = (c.name.trim() === '貼紙' ? '貼紙：' : c.name + ' ') + fl;
+            c.remark = '';
+          }
+          out.push(c);
+          j++;
+        }
+        consumed = j - 1;   // 這些子項已經放進去了，後面輪到它們時跳過
+        // 底部備註若還有貼紙口味，寫到「貼紙」那行，不另列黃色備註區
+        if (noteBox && noteBox.text && stkChild) {
+          var base = stkChild.name.trim();
+          stkChild.name = (base === '貼紙' ? '貼紙：' : base + ' ') + noteBox.text;
+          noteBox.text = '';
+        }
+        return;
+      }
       var rmk = (r.remark || '').trim();
       var parent = {};
       for (var k in r) parent[k] = r[k];
@@ -368,14 +412,13 @@
                  sub: true, tick: true, alt: r.alt };
       }
       out.push(child(kind + 'ml塑膠瓶', ''));
-      if (kind === 700) {
-        // 「蓋子要拿」是瓶蓋的提醒，放在瓶蓋那一行
-        var capRemark = '';
-        if (rmk === '蓋子要拿') { capRemark = rmk; rmk = ''; }
-        out.push(child(kind + 'ml瓶蓋', capRemark));
-      }
-      // 備註欄的貼紙內容改寫在「貼紙」這一行
-      out.push(child(rmk ? '貼紙：' + rmk : '貼紙', ''));
+      // 「蓋子要拿」不顯示（帝兆 12/14）
+      if (rmk === '蓋子要拿') rmk = '';
+      if (kind === 700) out.push(child(kind + 'ml瓶蓋', ''));
+      // 備註欄的貼紙內容，加上底部備註（貼紙口味），整段寫在「貼紙」這一行
+      var stk = rmk;
+      if (noteBox && noteBox.text) { stk = stk ? stk + ' ' + noteBox.text : noteBox.text; noteBox.text = ''; }
+      out.push(child(stk ? '貼紙：' + stk : '貼紙', ''));
     });
     return out;
   }
@@ -392,8 +435,9 @@
       var b = document.createElement('b'); b.textContent = kv[1]; s.appendChild(b); meta.appendChild(s);
     });
 
-    var list = expandBottles(d.rows);
-    var note = (d.note || '').trim();
+    var noteBox = { text: (d.note || '').trim() };
+    var list = expandBottles(d.rows, noteBox);
+    var note = noteBox.text;   // 有塑膠瓶時底部備註已移到「貼紙」那行
     // 底部備註有文字時，加成最後一行可勾選的品項
     if (note) list.push({ seq: '', code: '', name: note, qty: '', unit: '', remark: '', note: true, tick: true, alt: false });
 
