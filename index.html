@@ -85,6 +85,91 @@
   /* 已改用整列紅線，文字本身不再加刪除線 */
   li.row.striking .name, li.row.striking .qty, li.row.striking .unit, li.row.striking .code,
   li.row.striking .seq, li.row.striking .rmk, li.row.striking .notelbl { text-decoration-color: transparent; }
+
+  /* ===== 貨架位置徽章＋定位卡（2026-12-17 試做）===== */
+  /* v2（帝兆 2026-12-17）：位置改放在每張卡片最下方一整列 */
+  li.row.hasloc { flex-direction: column; align-items: stretch; }
+  li.row.hasloc > .tap { width: 100%; flex: 0 0 auto; }
+  .locwrap { display: block; width: 100%; border-top: 1px dashed #c4c4c4; background: rgba(31,95,150,.05); }
+  .locbadge { display: flex; flex-direction: row; align-items: center; gap: 8px; width: 100%; min-height: 40px;
+              padding: 6px 10px 6px 12px; border: 0; border-radius: 0; background: transparent; color: #0f3a5f;
+              font: inherit; font-size: 15px; font-weight: 800; line-height: 1.25; text-align: left; cursor: pointer;
+              touch-action: manipulation; }
+  /* v3（帝兆確認）：拿掉「📍位置」小字，只留一個小 📍 圖示，和代碼同一行 */
+  .locbadge .pin { flex: 0 0 auto; font-size: 12px; line-height: 1; white-space: nowrap; }
+  /* v3：藍框／紫框雙色區分 */
+  .locwrap { border-left: 4px solid #1f5f96; }
+  .locwrap.other { border-left-color: #6a4fb3; }
+  .locbadge .lc { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .locbadge .go { flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: #3b6f9c; white-space: nowrap; }
+  .locbadge .go::after { content: " ▸"; }
+  .locwrap.other { background: rgba(106,79,179,.05); }
+  .locbadge.other { color: #3d2b78; }
+  .locbadge.other .go { color: #6a4fb3; }
+  .locbadge:active { background: rgba(31,95,150,.12); }
+  .locbadge.other:active { background: rgba(106,79,179,.12); }
+  li.row.done .locwrap { opacity: .8; }
+  /* 紅線改畫在勾選區（.tap）正中央：有底部位置列時不會被往下拉 */
+  li.row.hasloc > .tap { position: relative; }
+  li.row.hasloc > .tap > .strikel { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px;
+    background: #e01b1b; border-radius: 2px; transform: scaleX(0); transform-origin: left center;
+    pointer-events: none; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+  li.row.hasloc.striking > .tap > .strikel { transform: scaleX(1); transition: transform .3s linear; }
+  li.row.striking > .locwrap { opacity: .45; filter: grayscale(1); transition: opacity .3s ease, filter .3s ease; }
+  @media (max-width: 360px) { .locbadge { font-size: 14px; padding-left: 10px; gap: 6px; } }
+
+  .slmask { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+  .slcard { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; border-radius: 16px 16px 0 0;
+            display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -4px 24px rgba(0,0,0,.25); }
+  @media (min-width: 600px) { .slmask { align-items: center; } .slcard { border-radius: 16px; } }
+  .slhead { display: flex; align-items: flex-start; gap: 8px; padding: 12px 12px 8px 16px; border-bottom: 1px solid #e3e7ec; }
+  .slhead .t { flex: 1; min-width: 0; }
+  .slhead .nm { font-size: 18px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .slhead .cd { font-size: 13px; color: #666; margin-top: 2px; }
+  .slclose { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #bbb; background: #f3f3f3; font-size: 22px; line-height: 1; color: #333; cursor: pointer; }
+  .slbody { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 6px; }
+  .slcallout { background: #eef6fd; border: 1px solid #bdd7ee; border-radius: 10px; padding: 9px 11px; font-size: 16px; line-height: 1.5; }
+  .slcallout b { color: #1f5f96; }
+  .slcallout .big { display: inline-block; margin-top: 5px; background: #1f5f96; color: #fff; border-radius: 8px; padding: 2px 9px; font-weight: 800; font-size: 16px; }
+  .slcallout .big.other { background: #6a4fb3; }
+  .slsec { margin-top: 12px; }
+  .slsec h3 { font-size: 14px; margin: 0 0 6px; color: #333; }
+  .slscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .slgrid { display: grid; gap: 4px; align-items: stretch; }
+  .slgrid .corner, .slgrid .bl, .slgrid .ll { font-size: 12px; color: #6b7785; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .slgrid .ll.hit { color: #1f5f96; font-weight: 700; }
+  .slgrid .bl { font-weight: 700; color: #333; }
+  .slgrid .cell { border: 1px solid #c9d0d8; border-radius: 6px; background: #fbfcfd; min-height: 44px; padding: 3px 4px; font-size: 12px; line-height: 1.25;
+                  display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; }
+  .slgrid .cell .code { font-weight: 700; font-size: 11.5px; color: #374151; }
+  .slgrid .cell .n { color: #6b7785; }
+  .slgrid .cell.empty { background: #f3f4f6; color: #aab2bb; }
+  .slgrid .cell.hit { background: #8fc0ea; border: 2.5px solid #1f5f96; box-shadow: 0 0 0 2px rgba(50,115,173,.3); }
+  .slgrid .cell.hit .code, .slgrid .cell.hit .n { color: #0f3a5f; font-weight: 700; }
+  .sllegend { font-size: 12px; color: #6b7785; margin-top: 5px; line-height: 1.5; }
+  .slmap { border: 1px solid #d9dee5; border-radius: 8px; background: #fff; overflow: hidden; }
+  .slmap svg { display: block; width: 100%; height: auto; }
+  .slmap .room rect { fill: #f7f8fa; stroke: #9aa5b1; stroke-width: 1.4; }
+  .slmap .roomlab rect { fill: #fff; stroke: #9aa5b1; stroke-width: 1.2; }
+  .slmap .roomlab text { fill: #4b5563; font-weight: 600; }
+  .slmap .cell rect { fill: #fff; stroke: #5b6672; stroke-width: 1.4; }
+  .slmap .cell text { fill: #333; }
+  .slmap .cell.shelf text { font-weight: 700; }
+  .slmap .cell.fac rect { fill: #eef1f4; stroke: #8a95a1; }
+  .slmap .cell.pallet rect, .slmap .cell.mid rect { fill: #fcfcfd; }
+  .slmap .cell.hl rect { fill: #8fc0ea; stroke: #1f5f96; stroke-width: 3.2; }
+  .slmap .cell.hl text { fill: #0f3a5f; font-weight: 700; }
+  .slmap .cell.dim rect { fill: #f1f3f5; }
+  .slmap .cell.dim text { fill: #8a95a1; }
+  .slplist { list-style: none; margin: 0; padding: 0; border: 1px solid #e3e7ec; border-radius: 8px; }
+  .slplist li { padding: 5px 8px; border-bottom: 1px dashed #e3e7ec; font-size: 14px; display: flex; gap: 8px; }
+  .slplist li:last-child { border-bottom: 0; }
+  .slplist li.me { background: #eaf3fb; font-weight: 700; }
+  .slplist .pc { flex: none; color: #6b7785; font-size: 12px; min-width: 72px; padding-top: 2px; }
+  .slfoot { display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e3e7ec; background: #fafafa; }
+  .slfoot a, .slfoot button { flex: 1; text-align: center; font-size: 15px; padding: 11px 8px; border-radius: 10px; text-decoration: none; cursor: pointer; font-family: inherit; }
+  .slfoot a { border: 1.5px solid #1f5f96; color: #1f5f96; background: #fff; font-weight: 700; }
+  .slfoot button { border: 1px solid #aaa; background: #fff; color: #222; flex: 0 0 34%; }
 </style>
 </head>
 <body>
@@ -106,6 +191,232 @@
   <div class="msg" id="msg" hidden></div>
 </main>
 <footer>重新整理頁面會回到原始狀態</footer>
+
+<!--SHELF_DATA_START--><script id="shelf-data" type="application/json" data-src="xiangyi-shelf-site/data.json" data-sha="3dcd46167ab3">{"products":[{"c":"CON01001","n":"一碗螺外帶湯包鋁袋 (1000入)","k":"CON 消耗品","l":"D4~D5中間","t":"between","p":[],"spots":["M_鋁袋"]},{"c":"CON02001","n":"玻璃鼎盅75ML (3件套)","k":"CON 消耗品","l":"C-9-2","t":"slot","p":[{"row":"C","bay":9,"layers":[2]}],"spots":["C9"]},{"c":"DIS03001","n":"免洗筷子 80雙 (40)","k":"DIS 免洗餐具","l":"C-8-1","t":"slot","p":[{"row":"C","bay":8,"layers":[1]}],"spots":["C8"]},{"c":"DIS04001","n":"免洗湯匙 100個 (24)","k":"DIS 免洗餐具","l":"C-9-2","t":"slot","p":[{"row":"C","bay":9,"layers":[2]}],"spots":["C9"]},{"c":"DIS05001","n":"提袋 半斤 (80) 10包","k":"DIS 免洗餐具","l":"C-9-1","t":"slot","p":[{"row":"C","bay":9,"layers":[1]}],"spots":["C9"]},{"c":"DIS06001","n":"提袋 兩斤 (80) 10包","k":"DIS 免洗餐具","l":"C-8-1","t":"slot","p":[{"row":"C","bay":8,"layers":[1]}],"spots":["C8"]},{"c":"DIS07001","n":"耐熱袋 8*10","k":"DIS 免洗餐具","l":"C-9-1","t":"slot","p":[{"row":"C","bay":9,"layers":[1]}],"spots":["C9"]},{"c":"DIS07002","n":"耐熱袋 7*10","k":"DIS 免洗餐具","l":"C-9-1","t":"slot","p":[{"row":"C","bay":9,"layers":[1]}],"spots":["C9"]},{"c":"DIS08001","n":"綁提圈 (40)","k":"DIS 免洗餐具","l":"C-9-3","t":"slot","p":[{"row":"C","bay":9,"layers":[3]}],"spots":["C9"]},{"c":"DIS09001","n":"260cc 免洗餐具 紙碗(40)","k":"DIS 免洗餐具","l":"C-8-2","t":"slot","p":[{"row":"C","bay":8,"layers":[2]}],"spots":["C8"]},{"c":"DIS09002","n":"260cc 免洗餐具 平蓋子(40)","k":"DIS 免洗餐具","l":"C-8-3","t":"slot","p":[{"row":"C","bay":8,"layers":[3]}],"spots":["C8"]},{"c":"DIS10002","n":"扁碗 900cc 平蓋子 (12)","k":"DIS 免洗餐具","l":"C-7-3","t":"slot","p":[{"row":"C","bay":7,"layers":[3]}],"spots":["C7"]},{"c":"DIS11001","n":"扁碗 900cc 紙碗(12)","k":"DIS 免洗餐具","l":"C-7-1、7-2","t":"slot","p":[{"row":"C","bay":7,"layers":[1,2]}],"spots":["C7"]},{"c":"DIS12001","n":"390cc 免洗餐具 紙碗(20)","k":"DIS 免洗餐具","l":"D-5-1","t":"slot","p":[{"row":"D","bay":5,"layers":[1]}],"spots":["D5"]},{"c":"DIS12002","n":"390cc 免洗餐具 平蓋子(20)","k":"DIS 免洗餐具","l":"D-5-1","t":"slot","p":[{"row":"D","bay":5,"layers":[1]}],"spots":["D5"]},{"c":"DIS13001","n":"扁碗 1200cc 牛皮紙碗(6)","k":"DIS 免洗餐具","l":"C-9-4","t":"slot","p":[{"row":"C","bay":9,"layers":[4]}],"spots":["C9"]},{"c":"DIS13002","n":"扁碗 1200cc 平蓋子(6)","k":"DIS 免洗餐具","l":"C-9-4","t":"slot","p":[{"row":"C","bay":9,"layers":[4]}],"spots":["C9"]},{"c":"DIS14001","n":"1300cc 一碗螺 金箔碗(12)","k":"DIS 免洗餐具","l":"版貨區","t":"pallet","p":[],"spots":["P_金箔碗1","P_金箔碗2"]},{"c":"DIS14002","n":"1300cc OPS蓋子(12)","k":"DIS 免洗餐具","l":"版貨區","t":"pallet","p":[],"spots":["P_OPS蓋子"]},{"c":"DIS15001","n":"1300cc 唆唆螺 紙碗(12)","k":"DIS 免洗餐具","l":"版貨區","t":"pallet","p":[],"spots":["P_唆唆螺紙碗"]},{"c":"DIS98000","n":"UB熱感紙(=紅箱)57*50(四顆)","k":"DIS 免洗餐具","l":"C-9-3","t":"slot","p":[{"row":"C","bay":9,"layers":[3]}],"spots":["C9"]},{"c":"DIS98001","n":"紅箱熱感紙57*50(五顆)","k":"DIS 免洗餐具","l":"C-9-3","t":"slot","p":[{"row":"C","bay":9,"layers":[3]}],"spots":["C9"]},{"c":"DIS98002","n":"店小二熱感紙57*80(一顆)","k":"DIS 免洗餐具","l":"C-9-1","t":"slot","p":[{"row":"C","bay":9,"layers":[1]}],"spots":["C9"]},{"c":"DIS99000","n":"熊貓熱感紙57*30(五顆)(20)","k":"DIS 免洗餐具","l":"C-9-3","t":"slot","p":[{"row":"C","bay":9,"layers":[3]}],"spots":["C9"]},{"c":"DIS99008","n":"一碗螺外袋提袋(一包50入) 26*24*30CM","k":"DIS 免洗餐具","l":"版貨區","t":"pallet","p":[],"spots":["P_外袋提袋"]},{"c":"DRI01000","n":"飲料貼紙(一張21次)","k":"","l":"C-9-2","t":"slot","p":[{"row":"C","bay":9,"layers":[2]}],"spots":["C9"]},{"c":"DRI01001","n":"黑糖即食珍珠18公斤(360)","k":"DRI 飲料品項","l":"版貨區","t":"pallet","p":[],"spots":["P_即食珍珠"]},{"c":"DRI01002","n":"櫻花晶球12公斤(6)","k":"DRI 飲料品項","l":"D4~D5中間","t":"between","p":[],"spots":["M_櫻花"]},{"c":"DRI02001","n":"水果濃縮-蘋果2.5公斤","k":"DRI 飲料品項","l":"C6~C7中間","t":"between","p":[],"spots":["M_蘋果"]},{"c":"DRI02002","n":"水果濃縮-荔枝2.5公斤","k":"DRI 飲料品項","l":"D4~D5中間","t":"between","p":[],"spots":["M_荔枝"]},{"c":"DRI02003","n":"水果濃縮-水蜜桃2.5公斤","k":"DRI 飲料品項","l":"C6~C7中間","t":"between","p":[],"spots":["M_水蜜桃"]},{"c":"GOL01001","n":"老母雞濃縮1公斤","k":"GOL 金澄","l":"J-8-2","t":"slot","p":[{"row":"J","bay":8,"layers":[2]}],"spots":["J8"]},{"c":"GOL01002","n":"花椒麻濃縮1公斤","k":"GOL 金澄","l":"J-7-2","t":"slot","p":[{"row":"J","bay":7,"layers":[2]}],"spots":["J7"]},{"c":"GOL01003","n":"濃酸菜濃縮1公斤","k":"GOL 金澄","l":"J-6-2","t":"slot","p":[{"row":"J","bay":6,"layers":[2]}],"spots":["J6"]},{"c":"GOL01004","n":"原味老母雞濃縮(不辣)1公斤","k":"GOL 金澄","l":"J-5-2","t":"slot","p":[{"row":"J","bay":5,"layers":[2]}],"spots":["J5"]},{"c":"LZH01002","n":"絕 - 原汁-濃縮5公斤(味)","k":"LZH 螺螄粉","l":"J-3-2、3-3","t":"slot","p":[{"row":"J","bay":3,"layers":[2,3]}],"spots":["J3"]},{"c":"LZH06003","n":"魔鬼辣油","k":"LZH 螺螄粉","l":"J-0-0","t":"j00","p":[{"row":"J","bay":0,"layers":[]}],"spots":["J0"]},{"c":"LZH07001","n":"紅油包 (味)","k":"LZH 螺螄粉","l":"J-4-1","t":"slot","p":[{"row":"J","bay":4,"layers":[1]}],"spots":["J4"]},{"c":"LZH07002","n":"白醋包 (味)","k":"LZH 螺螄粉","l":"J-5-1、6-1","t":"slot","p":[{"row":"J","bay":5,"layers":[1]},{"row":"J","bay":6,"layers":[1]}],"spots":["J5","J6"]},{"c":"LZH09001","n":"柳－基底粉500克(譚)","k":"LZH 螺螄粉","l":"J-11-1、11-2、4-2","t":"slot","p":[{"row":"J","bay":11,"layers":[1,2]},{"row":"J","bay":4,"layers":[2]}],"spots":["J4","J11"]},{"c":"LZH09002","n":"柳－原味醬1公斤(譚)","k":"LZH 螺螄粉","l":"J-1-1、J-10-1","t":"slot","p":[{"row":"J","bay":1,"layers":[1]},{"row":"J","bay":10,"layers":[1]}],"spots":["J1","J10"]},{"c":"LZH09004","n":"柳－酸筍2.5公斤(譚)","k":"LZH 螺螄粉","l":"J-2-2、2-3、9-1、9-2、9-3","t":"slot","p":[{"row":"J","bay":2,"layers":[2,3]},{"row":"J","bay":9,"layers":[1,2,3]}],"spots":["J2","J9"]},{"c":"LZH09005","n":"柳－酸豆2.5公斤(譚)","k":"LZH 螺螄粉","l":"J-1-2、1-3、10-2、10-3","t":"slot","p":[{"row":"J","bay":1,"layers":[2,3]},{"row":"J","bay":10,"layers":[2,3]}],"spots":["J1","J10"]},{"c":"LZH09006","n":"柳－腐竹5公斤(譚)","k":"LZH 螺螄粉","l":"J剩下的格子","t":"jrest","p":[{"row":"J","bay":1,"layers":[4]},{"row":"J","bay":2,"layers":[4]},{"row":"J","bay":3,"layers":[4]},{"row":"J","bay":4,"layers":[4]},{"row":"J","bay":5,"layers":[4]},{"row":"J","bay":6,"layers":[4]},{"row":"J","bay":7,"layers":[1,3]},{"row":"J","bay":8,"layers":[1,3]},{"row":"J","bay":9,"layers":[4]},{"row":"J","bay":10,"layers":[4]},{"row":"J","bay":11,"layers":[3]},{"row":"J","bay":12,"layers":[1,2,3]}],"spots":["J0","J1","J2","J3","J4","J5","J6","J7","J8","J9","J10","J11","J12"]},{"c":"LZH09007","n":"柳－乾撈醬500克(譚)","k":"LZH 螺螄粉","l":"J-3-1、4-3","t":"slot","p":[{"row":"J","bay":3,"layers":[1]},{"row":"J","bay":4,"layers":[3]}],"spots":["J3","J4"]},{"c":"LZH09008","n":"柳－辣椒油4.75公斤(譚)","k":"LZH 螺螄粉","l":"J-2-1","t":"slot","p":[{"row":"J","bay":2,"layers":[1]}],"spots":["J2"]},{"c":"LZH09010","n":"柳－原味醬100克(譚)","k":"LZH 螺螄粉","l":"B9旁邊","t":"beside","p":[],"spots":["M_原味醬100克"]},{"c":"PLA03002","n":"500ML 黑蓋圓形塑膠瓶 (含貼紙)","k":"PLA 塑膠類","l":"B-9-1、B-9-2、B-9-3","t":"slot","p":[{"row":"B","bay":9,"layers":[1,2,3]}],"spots":["B9"]},{"c":"PLA03003","n":"500ML 黑蓋方形塑膠瓶 (含貼紙)","k":"PLA 塑膠類","l":"B-9-4","t":"slot","p":[{"row":"B","bay":9,"layers":[4]}],"spots":["B9"]},{"c":"PLA09001","n":"700ML 方形塑膠瓶+蓋子 (含貼紙)","k":"PLA 塑膠類","l":"D-5-3","t":"slot","p":[{"row":"D","bay":5,"layers":[3]}],"spots":["D5"]},{"c":"SCN01002","n":"涼麵醬 - 香辣(1公斤)","k":"SCN 涼麵","l":"J-5-3","t":"slot","p":[{"row":"J","bay":5,"layers":[3]}],"spots":["J5"]},{"c":"SCN01003","n":"涼麵醬 - 麻辣(1公斤)","k":"SCN 涼麵","l":"J-6-3","t":"slot","p":[{"row":"J","bay":6,"layers":[3]}],"spots":["J6"]},{"c":"SCN01005","n":"涼麵醬 - 糖醋麻辣(1公斤)","k":"SCN 涼麵","l":"J-5-3","t":"slot","p":[{"row":"J","bay":5,"layers":[3]}],"spots":["J5"]}],"cells":[{"x":38,"y":18.8,"w":60,"h":32.4,"rng":"B2:C4","id":"J8","label":"J8","kind":"shelf"},{"x":98,"y":18.8,"w":60,"h":32.4,"rng":"D2:E4","id":"J7","label":"J7","kind":"shelf"},{"x":158,"y":18.8,"w":60,"h":32.4,"rng":"F2:G4","id":"J6","label":"J6","kind":"shelf"},{"x":218,"y":18.8,"w":60,"h":32.4,"rng":"H2:I4","id":"J5","label":"J5","kind":"shelf"},{"x":38,"y":62.0,"w":30,"h":32.4,"rng":"B6:B8","id":"J11","label":"J11","kind":"shelf"},{"x":98,"y":62.0,"w":60,"h":32.4,"rng":"D6:E8","id":"J10","label":"J10","kind":"shelf"},{"x":158,"y":62.0,"w":60,"h":32.4,"rng":"F6:G8","id":"J9","label":"J9","kind":"shelf"},{"x":248,"y":62.0,"w":30,"h":32.4,"rng":"I6:I8","id":"J4","label":"J4","kind":"shelf"},{"x":38,"y":94.4,"w":30,"h":32.4,"rng":"B9:B11","id":"J12","label":"J12","kind":"shelf"},{"x":98,"y":94.4,"w":60,"h":32.4,"rng":"D9:E11","id":"J1","label":"J1","kind":"shelf"},{"x":158,"y":94.4,"w":60,"h":32.4,"rng":"F9:G11","id":"J2","label":"J2","kind":"shelf"},{"x":248,"y":94.4,"w":30,"h":32.4,"rng":"I9:I11","id":"J3","label":"J3","kind":"shelf"},{"x":38,"y":137.6,"w":180,"h":32.4,"rng":"B13:G15","id":"J0","label":"J0","kind":"shelf"},{"x":368,"y":18.8,"w":60,"h":32.4,"rng":"M2:N4","id":"P_外袋提袋","label":"一碗螺外袋提袋","kind":"pallet"},{"x":458,"y":18.8,"w":60,"h":32.4,"rng":"P2:Q4","id":"P_腐竹紙箱","label":"裝腐竹紙箱","kind":"pallet"},{"x":548,"y":18.8,"w":60,"h":32.4,"rng":"S2:T4","id":"P_OPS蓋子","label":"OPS蓋子","kind":"pallet"},{"x":368,"y":51.2,"w":60,"h":32.4,"rng":"M5:N7","id":"P_雜物","label":"雜物","kind":"pallet"},{"x":458,"y":51.2,"w":60,"h":32.4,"rng":"P5:Q7","id":"P_膠帶","label":"膠帶","kind":"pallet"},{"x":548,"y":51.2,"w":60,"h":32.4,"rng":"S5:T7","id":"P_唆唆螺紙碗","label":"唆唆螺 紙碗","kind":"pallet"},{"x":368,"y":83.6,"w":60,"h":32.4,"rng":"M8:N10","id":"P_長箱子","label":"香藝長箱子","kind":"pallet"},{"x":458,"y":83.6,"w":60,"h":32.4,"rng":"P8:Q10","id":"P_金箔碗1","label":"一碗螺 金箔碗","kind":"pallet"},{"x":548,"y":83.6,"w":60,"h":32.4,"rng":"S8:T10","id":"P_即食珍珠","label":"即食珍珠","kind":"pallet"},{"x":368,"y":116.0,"w":60,"h":32.4,"rng":"M11:N13","id":"P_蝦皮小紙箱","label":"蝦皮小紙箱","kind":"pallet"},{"x":458,"y":116.0,"w":60,"h":32.4,"rng":"P11:Q13","id":"P_金箔碗2","label":"一碗螺 金箔碗","kind":"pallet"},{"x":668,"y":72.8,"w":60,"h":32.4,"rng":"W7:X9","id":"B8","label":"B8","kind":"shelf"},{"x":728,"y":72.8,"w":60,"h":32.4,"rng":"Y7:Z9","id":"B7","label":"B7","kind":"shelf"},{"x":788,"y":72.8,"w":60,"h":32.4,"rng":"AA7:AB9","id":"B6","label":"B6","kind":"shelf"},{"x":668,"y":116.0,"w":60,"h":32.4,"rng":"W11:X13","id":"C9","label":"C9","kind":"shelf"},{"x":728,"y":116.0,"w":60,"h":32.4,"rng":"Y11:Z13","id":"C8","label":"C8","kind":"shelf"},{"x":788,"y":116.0,"w":60,"h":32.4,"rng":"AA11:AB13","id":"C7","label":"C7","kind":"shelf"},{"x":848,"y":116.0,"w":60,"h":32.4,"rng":"AC11:AD13","id":"M_蘋果","label":"蘋果濃縮果露","kind":"mid"},{"x":908,"y":116.0,"w":60,"h":32.4,"rng":"AE11:AF13","id":"M_水蜜桃","label":"水蜜桃濃縮果露","kind":"mid"},{"x":968,"y":116.0,"w":60,"h":32.4,"rng":"AG11:AH13","id":"C6","label":"C6","kind":"shelf"},{"x":668,"y":180.8,"w":60,"h":32.4,"rng":"W17:X19","id":"D5","label":"D5","kind":"shelf"},{"x":758,"y":180.8,"w":60,"h":32.4,"rng":"Z17:AA19","id":"M_鋁袋","label":"一碗螺湯鋁袋","kind":"mid"},{"x":818,"y":180.8,"w":60,"h":32.4,"rng":"AB17:AC19","id":"M_荔枝","label":"荔枝濃縮果露","kind":"mid"},{"x":878,"y":180.8,"w":60,"h":32.4,"rng":"AD17:AE19","id":"M_櫻花","label":"櫻花晶球","kind":"mid"},{"x":938,"y":180.8,"w":60,"h":32.4,"rng":"AF17:AG19","id":"D4","label":"D4","kind":"shelf"},{"x":518,"y":213.2,"w":60,"h":32.4,"rng":"R20:S22","id":"M_原味醬100克","label":"原味醬100克","kind":"mid"},{"x":578,"y":213.2,"w":60,"h":32.4,"rng":"T20:U22","id":"B9","label":"B9","kind":"shelf"},{"x":668,"y":213.2,"w":60,"h":32.4,"rng":"W20:X22","id":"樓梯","label":"樓梯","kind":"fac"}],"rooms":[{"id":"醬料室","label":"醬料室","x":8,"y":8.0,"w":300,"h":172.8,"rng":"A1:J16","lab":{"x":248,"y":159.2,"w":60,"h":21.6,"rng":"I15:J16"}},{"id":"版貨區","label":"版貨區","x":338,"y":8.0,"w":300,"h":172.8,"rng":"L1:U16","lab":{"x":578,"y":159.2,"w":60,"h":21.6,"rng":"T15:U16"}}],"map":{"w":1036,"h":253.6},"jrest":{"slots":[{"row":"J","bay":1,"layers":[4]},{"row":"J","bay":2,"layers":[4]},{"row":"J","bay":3,"layers":[4]},{"row":"J","bay":4,"layers":[4]},{"row":"J","bay":5,"layers":[4]},{"row":"J","bay":6,"layers":[4]},{"row":"J","bay":7,"layers":[1,3]},{"row":"J","bay":8,"layers":[1,3]},{"row":"J","bay":9,"layers":[4]},{"row":"J","bay":10,"layers":[4]},{"row":"J","bay":11,"layers":[3]},{"row":"J","bay":12,"layers":[1,2,3]}],"bays":[12]}}</script><!--SHELF_DATA_END-->
+<script>
+
+  // ===== 貨架位置（2026-12-17 試做）=====
+  // 資料來源：/workspace/xiangyi-shelf-site/data.json，由 shelf_loc/sync_shelf_data.py 內嵌到下面這個 <script id="shelf-data">
+  var SHELF = null, SHELF_BY_CODE = {}, SHELF_CELL = {};
+  (function () {
+    try {
+      var el = document.getElementById('shelf-data');
+      if (!el) return;
+      SHELF = JSON.parse(el.textContent);
+      (SHELF.products || []).forEach(function (p) { SHELF_BY_CODE[p.c] = p; });
+      (SHELF.cells || []).forEach(function (c) { SHELF_CELL[c.id] = c; });
+    } catch (e) { SHELF = null; }
+  })();
+  function shelfOf(code) { return (SHELF && code && SHELF_BY_CODE[code]) || null; }
+  function hEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function uniqA(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+  function bayIdOf(row, bay) { return row + bay; }
+  function cellLabel(id) { var c = SHELF_CELL[id]; return c ? c.label : id; }
+
+  // 徽章文字：直接用貨架資料的代碼 l（例 C-9-2、J-2-2、2-3、9-1、9-2、9-3、版貨區、D4~D5中間、B9旁邊、J剩下的格子）
+  // 太長時在「、」後面換行
+  function badgeHtml(p) {
+    var t = hEsc(p.l).replace(/、/g, '、<wbr>');
+    return '<span class="pin" aria-hidden="true">📍</span><span class="lc">' + t + '</span><span class="go">查看</span>';
+  }
+
+  // 子項（塑膠瓶／配方組合展開）：只在母列顯示母品號的位置條；子項的品號和母列相同就不重複顯示。
+  // 子項若有自己的品號（和母列不同）且在貨架表裡，才顯示子項自己的位置條。
+  var locParentCode = null;
+  function makeBadge(r) {
+    if (!r.sub) locParentCode = r.note ? null : (r.code || '');
+    if (r.note) return null;
+    if (r.sub && (r.code || '') === (locParentCode || '')) return null;
+    var p = shelfOf(r.code);
+    if (!p) return null;
+    var wrap = document.createElement('span'); wrap.className = 'locwrap';
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'locbadge' + (p.t === 'slot' ? '' : ' other');
+    b.innerHTML = badgeHtml(p);
+    b.dataset.code = p.c;
+    b.setAttribute('aria-label', '查看位置 ' + p.l + '：' + p.n);
+    // 徽章在勾選用的 <label> 外面，另外再擋掉冒泡，確保點徽章不會打勾
+    ['click', 'pointerdown', 'mousedown', 'touchstart', 'touchend'].forEach(function (ev) {
+      b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+      wrap.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    b.addEventListener('click', function (e) { e.preventDefault(); openLoc(p, r); });
+    wrap.appendChild(b);
+    if (p.t !== 'slot') wrap.classList.add('other');
+    // 位置列放在卡片最下方後，把紅線移進勾選區 .tap，讓紅線仍劃在品名那一區的正中央
+    Promise.resolve().then(function () {
+      var li = wrap.parentNode; if (!li) return;
+      li.classList.add('hasloc');
+      var tap = li.querySelector(':scope > .tap'), sl = li.querySelector(':scope > .strikel');
+      if (tap && sl) tap.appendChild(sl);
+    });
+    return wrap;
+  }
+
+  function locDescHtml(p) {
+    if (p.t === 'slot') return p.p.map(function (s) { return '<b>' + hEsc(s.row) + ' 排第 ' + s.bay + ' 格</b>，<b>第 ' + s.layers.join('、') + ' 層</b>'; }).join('<br>');
+    if (p.t === 'j00') return '<b>醬料室 J0</b>（代碼 J-0-0，醬料室最下面那一長格，沒有分層）';
+    if (p.t === 'between') return '<b>' + hEsc(p.l) + '</b>：平面圖上的「' + p.spots.map(function (s) { return hEsc(cellLabel(s)); }).join('、') + '」';
+    if (p.t === 'beside') return '<b>B9 旁邊</b>：平面圖上 B9 左邊的「' + p.spots.map(function (s) { return hEsc(cellLabel(s)); }).join('、') + '」';
+    if (p.t === 'pallet') return '版貨區裡的「' + uniqA(p.spots.map(cellLabel)).map(hEsc).join('」、「') + '」' + (p.spots.length > 1 ? '（' + p.spots.length + ' 格）' : '');
+    if (p.t === 'jrest') {
+      var parts = (p.spots.indexOf('J0') >= 0 ? ['J0（J-0-0）'] : []).concat((p.p || []).map(function (s) {
+        return 'J' + s.bay + ' 第 ' + s.layers.join('、') + ' 層' + (s.layers.length >= 3 && s.layers.indexOf(1) >= 0 ? '（整格）' : '');
+      }));
+      return '<b>醬料室裡沒有寫其他商品的位置</b>（' + hEsc(p.l) + '）：<br>' + parts.map(function (x) { return '<b>' + hEsc(x) + '</b>'; }).join('、');
+    }
+    return hEsc(p.l);
+  }
+
+  function itemsInCell(id) { return SHELF.products.filter(function (r) { return (r.spots || []).indexOf(id) >= 0; }); }
+  function slotsOfCell(r, id) { return (r.p || []).filter(function (s) { return bayIdOf(s.row, s.bay) === id; }); }
+  function layersInCell(r, id) { return uniqA([].concat.apply([], slotsOfCell(r, id).map(function (s) { return s.layers; }))).sort(function (a, b) { return a - b; }); }
+  function maxLayerOf(id) {
+    var m = 0;
+    SHELF.products.forEach(function (r) { slotsOfCell(r, id).forEach(function (s) { s.layers.forEach(function (l) { if (l > m) m = l; }); }); });
+    return m;
+  }
+  function shortName(r, full) { return (!full && r.n.length > 13) ? r.n.slice(0, 12) + '…' : r.n; }
+
+  // 貨架側面圖（做法同貨架位置頁：直欄＝第幾格，橫列＝第幾層，第 1 層在最下面）
+  function sideViewHtml(ids, focus) {
+    ids = ids.filter(function (id) { var c = SHELF_CELL[id]; return c && c.kind === 'shelf' && id !== 'J0'; });
+    if (!ids.length) return '';
+    var f = focus && focus.length ? focus : null;
+    var top = Math.max.apply(null, [1].concat(ids.map(maxLayerOf), f ? [].concat.apply([], f.map(function (s) { return s.layers; })) : []));
+    var layers = []; for (var l = top; l >= 1; l--) layers.push(l);
+    var hit = function (id, l) { return f && f.some(function (s) { return bayIdOf(s.row, s.bay) === id && s.layers.indexOf(l) >= 0; }); };
+    var hitLayers = {}; if (f) f.forEach(function (s) { s.layers.forEach(function (l) { hitLayers[l] = 1; }); });
+    var wide = ids.length > 4;
+    var h = '<div class="slsec"><h3>' + ids.map(hEsc).join('、') + ' 側面（直欄＝第幾格，橫列＝第幾層，第 1 層在最下面）</h3>';
+    if (wide) h += '<div class="sllegend" style="margin:0 0 4px">格子比較多，可以左右滑動看全部 ▶</div><div class="slscroll">';
+    h += '<div class="slgrid" style="grid-template-columns:44px repeat(' + ids.length + ', minmax(' + (wide ? '62px' : '0') + ',1fr))' + (wide ? ';min-width:' + (44 + ids.length * 66) + 'px' : '') + '">';
+    h += '<div class="corner"></div>' + ids.map(function (id) { return '<div class="bl">' + hEsc(id) + '</div>'; }).join('');
+    layers.forEach(function (l) {
+      h += '<div class="ll' + (f && hitLayers[l] ? ' hit' : '') + '">第' + l + '層</div>';
+      ids.forEach(function (id) {
+        var ci = itemsInCell(id).filter(function (r) { return layersInCell(r, id).indexOf(l) >= 0; });
+        var cls = hit(id, l) ? ' hit' : '';
+        h += '<div class="cell' + (ci.length || cls ? '' : ' empty') + cls + '"><span class="code">' + hEsc(id[0]) + '-' + hEsc(id.slice(1)) + '-' + l + '</span>' +
+             '<span class="n">' + (ci.length ? ci.map(function (r) { return hEsc(shortName(r, ids.length <= 2)); }).join('<br>') : '－') + '</span></div>';
+      });
+    });
+    h += '</div>' + (wide ? '</div>' : '') + '<div class="sllegend">' + (f ? '藍色＝這個商品的位置。' : '') + '</div></div>';
+    return h;
+  }
+
+  var MAP_LINES = {
+    '一碗螺外袋提袋': ['一碗螺', '外袋提袋'], 'OPS蓋子': ['OPS', '蓋子'], '唆唆螺 紙碗': ['唆唆螺', '紙碗'],
+    '一碗螺 金箔碗': ['一碗螺', '金箔碗'], '蝦皮小紙箱': ['蝦皮', '小紙箱'], '蘋果濃縮果露': ['蘋果', '濃縮果露'],
+    '水蜜桃濃縮果露': ['水蜜桃', '濃縮果露'], '一碗螺湯鋁袋': ['一碗螺', '湯鋁袋'], '荔枝濃縮果露': ['荔枝', '濃縮果露'],
+    '原味醬100克': ['原味醬', '100克']
+  };
+  // 平面圖（同貨架位置頁的整體位置圖），hlIds 為要標示的格子
+  // zoom=true 時只放大顯示標示格子附近的區域（版貨區、中間、旁邊、J0 這類沒有側面圖的位置，手機上比較看得清楚）
+  function miniMapHtml(hlIds, zoom) {
+    var vb = '0 0 ' + SHELF.map.w + ' ' + SHELF.map.h;
+    if (zoom) {
+      var bs = hlIds.map(function (i) { return SHELF_CELL[i]; }).filter(Boolean);
+      if (bs.length) {
+        var x1 = Math.min.apply(null, bs.map(function (b) { return b.x; })), x2 = Math.max.apply(null, bs.map(function (b) { return b.x + b.w; }));
+        var y1 = Math.min.apply(null, bs.map(function (b) { return b.y; })), y2 = Math.max.apply(null, bs.map(function (b) { return b.y + b.h; }));
+        var px = 95, py = 60;
+        x1 -= px; x2 += px; y1 -= py; y2 += py;
+        var w = Math.max(x2 - x1, 330), h = Math.max(y2 - y1, 150);
+        var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+        x1 = cx - w / 2; y1 = cy - h / 2;
+        vb = x1.toFixed(1) + ' ' + y1.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1);
+      }
+    }
+    var s = '<svg viewBox="' + vb + '" role="img" aria-label="香藝平面圖">';
+    (SHELF.rooms || []).forEach(function (rm) { s += '<g class="room"><rect x="' + rm.x + '" y="' + rm.y + '" width="' + rm.w + '" height="' + rm.h + '"/></g>'; });
+    (SHELF.rooms || []).forEach(function (rm) {
+      var b = rm.lab; if (!b) return;
+      s += '<g class="roomlab"><rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '"/><text x="' + (b.x + b.w / 2) + '" y="' + (b.y + b.h / 2) + '" font-size="11" text-anchor="middle" dominant-baseline="central">' + hEsc(rm.label) + '</text></g>';
+    });
+    SHELF.cells.forEach(function (c) {
+      var lines = MAP_LINES[c.label] || [c.label];
+      var fs = c.kind === 'shelf' ? (c.w < 40 ? 11 : 13) : 10.5;
+      var cx = c.x + c.w / 2, cy = c.y + c.h / 2, tx = '';
+      lines.forEach(function (ln, k) {
+        var dy = (k - (lines.length - 1) / 2) * (fs + 2);
+        tx += '<text x="' + cx + '" y="' + (cy + dy) + '" font-size="' + fs + '" text-anchor="middle" dominant-baseline="central">' + hEsc(ln) + '</text>';
+      });
+      var on = hlIds.indexOf(c.id) >= 0;
+      s += '<g class="cell ' + c.kind + (on ? ' hl' : ' dim') + '"><rect x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h + '"/>' + tx + '</g>';
+    });
+    return '<div class="slmap">' + s + '</svg></div>';
+  }
+
+  function sameSpotHtml(p) {
+    var others = uniqA([].concat.apply([], p.spots.map(itemsInCell))).filter(function (x) { return x.c !== p.c; });
+    function li(x, me) { return '<li' + (me ? ' class="me"' : '') + '><span class="pc">' + hEsc(x.c) + '</span><span>' + hEsc(x.n) + '</span></li>'; }
+    return '<div class="slsec"><h3>同一個位置的商品</h3><ul class="slplist">' + li(p, true) + others.map(function (x) { return li(x, false); }).join('') + '</ul></div>';
+  }
+
+  var FULLMAP_BASE = 'https://serendipiiity.github.io/wakeupngtw/';
+  var locMask = null, locPushed = false, locPrevFocus = null, scrollLockY = 0;
+
+  function buildLocCard(p, r) {
+    var name = (r && r.name) || p.n;
+    var h = '<div class="slcard" role="dialog" aria-modal="true" aria-labelledby="slname">';
+    h += '<div class="slhead"><div class="t"><div class="nm" id="slname">' + hEsc(name) + '</div><div class="cd">品號 ' + hEsc(p.c) + (p.k ? '　' + hEsc(p.k) : '') + '</div></div>' +
+         '<button type="button" class="slclose" aria-label="關閉">✕</button></div>';
+    h += '<div class="slbody">';
+    h += '<div class="slcallout"><div>位置：' + locDescHtml(p) + '</div><div><span class="big' + (p.t === 'slot' ? '' : ' other') + '">' + hEsc(p.l) + '</span></div></div>';
+    if (p.t === 'slot') {
+      h += sideViewHtml(p.spots, p.p);
+      h += '<div class="slsec"><h3>在平面圖上的位置</h3>' + miniMapHtml(p.spots) + '</div>';
+    } else if (p.t === 'jrest') {
+      h += sideViewHtml(p.spots.filter(function (s) { return s !== 'J0'; }), p.p);
+      if (p.spots.indexOf('J0') >= 0) {
+        var o = itemsInCell('J0').filter(function (x) { return x.c !== p.c; });
+        h += '<div class="slsec"><h3>J0（J-0-0，醬料室最下面那一長格，沒有分層）</h3><ul class="slplist"><li class="me"><span class="pc">' + hEsc(p.c) + '</span><span>' + hEsc(p.n) + '</span></li>' +
+             o.map(function (x) { return '<li><span class="pc">' + hEsc(x.c) + '</span><span>' + hEsc(x.n) + '</span></li>'; }).join('') + '</ul></div>';
+      }
+      h += '<div class="slsec"><h3>在平面圖上的位置</h3>' + miniMapHtml(p.spots) + '</div>';
+    } else if (p.t === 'j00') {
+      h += sameSpotHtml(p);
+      h += '<div class="slsec"><h3>在平面圖上的位置・放大</h3>' + miniMapHtml(p.spots, true) + '</div>';
+    } else {
+      h += '<div class="slsec"><h3>' + (p.t === 'pallet' ? '版貨區平面圖・放大（藍色＝這個商品的格子）' : '平面圖・放大（藍色＝這個商品的位置）') + '</h3>' + miniMapHtml(p.spots, true) + '</div>';
+      h += sameSpotHtml(p);
+    }
+    h += '</div>';
+    // 備援：開新分頁看完整平面圖。?xyq=品號 是預留給 wakeupngtw 之後自動定位用（目前外層頁面還不會讀這個參數，不影響開啟）
+    h += '<div class="slfoot"><a href="' + FULLMAP_BASE + '?xyq=' + encodeURIComponent(p.c) + '#shelf-xiangyi" target="_blank" rel="noopener">開啟完整平面圖 ↗</a>' +
+         '<button type="button" class="slclose2">關閉</button></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function openLoc(p, r) {
+    if (locMask) return;
+    locPrevFocus = document.activeElement;
+    locMask = document.createElement('div');
+    locMask.className = 'slmask';
+    locMask.innerHTML = buildLocCard(p, r);
+    locMask.addEventListener('click', function (e) {
+      if (e.target === locMask || (e.target.closest && e.target.closest('.slclose, .slclose2'))) closeLoc(true);
+    });
+    document.body.appendChild(locMask);
+    scrollLockY = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    // 手機返回鍵：關掉定位卡，不離開撿貨頁
+    try { history.pushState({ slLoc: 1 }, '', location.href); locPushed = true; } catch (e) { locPushed = false; }
+    var c = locMask.querySelector('.slclose'); if (c) c.focus({ preventScroll: true });
+  }
+  function closeLoc(fromUi) {
+    if (!locMask) return;
+    if (fromUi && locPushed) { history.back(); return; }   // 交給 popstate 真正關閉
+    locMask.remove(); locMask = null; locPushed = false;
+    document.body.style.overflow = '';
+    window.scrollTo(0, scrollLockY);
+    if (locPrevFocus && locPrevFocus.blur) { try { locPrevFocus.blur(); } catch (e) {} }
+  }
+  window.addEventListener('popstate', function () { if (locMask) closeLoc(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && locMask) closeLoc(true); });
+</script>
 
 <script>
 (function () {
@@ -219,6 +530,7 @@
       tap.appendChild(qb);
     }
     li.appendChild(tap);
+    var lb = makeBadge(r); if (lb) li.appendChild(lb);
     var sl = document.createElement('span'); sl.className = 'strikel'; sl.setAttribute('aria-hidden', 'true'); li.appendChild(sl);
     return { li: li, cb: cb };
   }
